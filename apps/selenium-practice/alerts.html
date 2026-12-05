@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts practice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="banner" data-testid="practice-banner">Practice page for Selenium tests. No real data.</p>
+<header><a href="index.html" data-testid="home-link">Bytesfer Solutions: Selenium practice</a></header>
+<main>
+<h1>Alerts, confirms and prompts</h1>
+<section>
+  <div class="row">
+    <button type="button" id="show-alert" data-testid="show-alert">Book a seat</button>
+    <button type="button" id="show-confirm" data-testid="show-confirm">Cancel order</button>
+    <button type="button" id="show-prompt" data-testid="show-prompt">Say hello</button>
+    <button type="button" id="show-late-alert" data-testid="show-late-alert">Start session timer</button>
+  </div>
+  <p id="alert-result" data-testid="alert-result" class="status" role="status"></p>
+</section>
+</main>
+<script>
+function $(id) { return document.getElementById(id); }
+function show(text) { $('alert-result').textContent = text; }
+$('show-alert').addEventListener('click', function () { alert('Seat booked for Asha Rao'); });
+$('show-confirm').addEventListener('click', function () {
+  show(confirm('Cancel order CS-1042?') ? 'Order cancelled' : 'Order kept');
+});
+$('show-prompt').addEventListener('click', function () {
+  var name = prompt('Enter your name');
+  if (name === null) show('No name given');
+  else if (name === '') show('Hello, guest');
+  else show('Hello, ' + name);
+});
+$('show-late-alert').addEventListener('click', function () {
+  setTimeout(function () { alert('Your session will end in 1 minute'); }, 2000);
+});
+</script>
+</body>
+</html>

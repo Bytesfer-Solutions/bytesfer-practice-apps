@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic page practice</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(11,31,77,.55)}
+.overlay span{width:56px;height:56px;border-radius:50%;border:6px solid #fff;border-top-color:transparent;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.overlay span{animation:none}}
+.menu{position:relative;display:inline-block}
+.menu .sub{display:none;position:absolute;left:0;top:100%;z-index:5;min-width:200px;margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.menu:hover .sub,.menu:focus-within .sub{display:block}
+.menu .sub a{display:flex;align-items:center;min-height:44px;padding:0 12px}
+.board{display:flex;gap:12px;flex-wrap:wrap}
+.column{flex:1 1 140px;min-height:160px;padding:8px;border:2px dashed var(--line);border-radius:8px}
+.column.over{border-color:var(--brand);background:#e8f0ff}
+.task{padding:10px 12px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:grab;user-select:none}
+.task.dragging{opacity:.5}
+.spacer{height:3000px;display:flex;align-items:flex-end;color:var(--muted)}
+</style>
+</head>
+<body>
+<p class="banner" data-testid="practice-banner">Practice page for Selenium tests. No real data.</p>
+<header><a href="index.html" data-testid="home-link">Bytesfer Solutions: Selenium practice</a></header>
+<main>
+<h1>Orders dashboard</h1>
+
+<section>
+  <h2>Report and export</h2>
+  <div class="row">
+    <button type="button" id="load-report" data-testid="load-report">Load report</button>
+    <button type="button" class="secondary" id="export" data-testid="export">Export</button>
+  </div>
+  <p id="report-ready" data-testid="report-ready" class="status" hidden>Report ready: 12 orders</p>
+  <p id="export-result" data-testid="export-result" class="status" role="status"></p>
+</section>
+<div id="spinner" data-testid="spinner" class="overlay" role="status" aria-label="Loading" hidden><span></span></div>
+
+<section>
+  <h2>Announcements</h2>
+  <button type="button" id="show-banner" data-testid="show-banner">Show announcement</button>
+  <div id="banner-slot"></div>
+</section>
+
+<section>
+  <h2>Courses</h2>
+  <button type="button" id="refresh-list" data-testid="refresh-list">Refresh list</button>
+  <ul id="course-list" data-testid="course-list"></ul>
+</section>
+
+<section>
+  <h2>Orders</h2>
+  <div class="scroll-x">
+  <table id="orders-table" data-testid="orders-table">
+    <thead><tr><th>Order</th><th>Learner</th><th>Status</th><th>Total</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Shadow DOM</h2>
+  <pay-widget data-testid="pay-widget"></pay-widget>
+  <p id="shadow-result" data-testid="shadow-result" class="status" role="status"></p>
+</section>
+
+<section>
+  <h2>Menu</h2>
+  <div class="menu">
+    <button type="button" id="menu-reports" data-testid="menu-reports" aria-haspopup="true">Reports</button>
+    <ul class="sub">
+      <li><a href="#monthly" id="monthly-report" data-testid="monthly-report">Monthly report</a></li>
+    </ul>
+  </div>
+  <p id="menu-result" data-testid="menu-result" class="status" role="status"></p>
+</section>
+
+<section>
+  <h2>Task board</h2>
+  <p>Drag a card from To do to Done.</p>
+  <div class="board">
+    <div class="column" id="column-todo" data-testid="column-todo" data-column="todo">
+      <h3>To do</h3>
+      <div class="task" id="card-101" data-testid="card-101">Write test plan</div>
+      <div class="task" id="card-102" data-testid="card-102">Automate login</div>
+    </div>
+    <div class="column" id="column-done" data-testid="column-done" data-column="done">
+      <h3>Done</h3>
+    </div>
+  </div>
+  <p id="done-count" data-testid="done-count" class="status" role="status">Done: 0</p>
+</section>
+
+<section>
+  <h2>Keyboard</h2>
+  <label for="shortcut-box">Type here</label>
+  <input type="text" id="shortcut-box" name="shortcut-box" data-testid="shortcut-box" autocomplete="off">
+  <p id="shortcut-result" data-testid="shortcut-result" class="status" role="status"></p>
+</section>
+
+<div class="spacer">Keep scrolling</div>
+<section>
+  <button type="button" id="far-button" data-testid="far-button">Far button</button>
+  <p id="far-result" data-testid="far-result" class="status" role="status"></p>
+</section>
+</main>
+<script>
+function $(id) { return document.getElementById(id); }
+function say(id, text) { $(id).textContent = text; }
+
+$('load-report').addEventListener('click', function () {
+  $('report-ready').hidden = true;
+  $('spinner').hidden = false;
+  setTimeout(function () { $('spinner').hidden = true; $('report-ready').hidden = false; }, 2000);
+});
+$('export').addEventListener('click', function () { say('export-result', 'Exported 12 orders'); });
+
+var bannerTimer = null;
+$('show-banner').addEventListener('click', function () {
+  if (bannerTimer || $('late-banner')) return;
+  bannerTimer = setTimeout(function () {
+    var p = document.createElement('p');
+    p.id = 'late-banner'; p.className = 'status';
+    p.setAttribute('data-testid', 'late-banner');
+    p.textContent = 'New batch starts 15 Jan';
+    $('banner-slot').appendChild(p);
+  }, 1500);
+});
+
+var COURSES = ['Responsive Web Design', 'JavaScript for Professionals', 'Python for Data Analysis: NumPy and pandas', 'Web Security and the OWASP Top 10'];
+function renderList() {
+  var ul = document.createElement('ul');
+  ul.id = 'course-list';
+  ul.setAttribute('data-testid', 'course-list');
+  COURSES.forEach(function (c) { var li = document.createElement('li'); li.textContent = c; ul.appendChild(li); });
+  $('course-list').replaceWith(ul);
+}
+renderList();
+$('refresh-list').addEventListener('click', renderList);
+
+var ORDERS = [
+  ['CS-1040', 'Asha Rao', 'Payment failed', '₹1,999.00'],
+  ['CS-1041', 'Ravi Menon', 'Paid', '₹1,998.00'],
+  ['CS-1042', 'Asha Rao', 'Paid', '₹1,598.00'],
+  ['CS-1043', 'Priya Nair', 'Payment pending', '₹1,399.00'],
+  ['CS-1044', 'Karthik Iyer', 'Paid', '₹1,499.00']
+];
+var usedIds = {};
+ORDERS.forEach(function (o) {
+  var n;
+  do { n = String(100000 + Math.floor(Math.random() * 900000)); } while (usedIds[n]);
+  usedIds[n] = true;
+  var tr = document.createElement('tr');
+  tr.id = 'order-row-' + n;
+  tr.setAttribute('data-testid', 'order-row-' + o[0]);
+  o.forEach(function (cell) { var td = document.createElement('td'); td.textContent = cell; tr.appendChild(td); });
+  document.querySelector('#orders-table tbody').appendChild(tr);
+});
+
+customElements.define('pay-widget', class extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    var root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #0a4fd6;background:#0a4fd6;color:#fff;cursor:pointer}button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}</style><button type="button" class="pay-now">Pay now</button>';
+    root.querySelector('.pay-now').addEventListener('click', function () { say('shadow-result', 'Shadow button clicked'); });
+  }
+});
+
+$('monthly-report').addEventListener('click', function (e) { e.preventDefault(); say('menu-result', 'Monthly report opened'); });
+
+var dragged = null;
+function columnAt(x, y) {
+  var el = document.elementFromPoint(x, y);
+  return el && el.closest('[data-column]');
+}
+function clearOver() { document.querySelectorAll('.column.over').forEach(function (c) { c.classList.remove('over'); }); }
+document.querySelectorAll('.task').forEach(function (card) {
+  card.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dragged = card;
+    card.classList.add('dragging');
+  });
+});
+document.addEventListener('mousemove', function (e) {
+  if (!dragged) return;
+  clearOver();
+  var col = columnAt(e.clientX, e.clientY);
+  if (col) col.classList.add('over');
+});
+document.addEventListener('mouseup', function (e) {
+  if (!dragged) return;
+  var col = columnAt(e.clientX, e.clientY);
+  if (col && dragged.parentNode !== col) col.appendChild(dragged);
+  dragged.classList.remove('dragging');
+  dragged = null;
+  clearOver();
+  say('done-count', 'Done: ' + $('column-done').querySelectorAll('.task').length);
+});
+
+$('shortcut-box').addEventListener('keydown', function (e) {
+  if (e.ctrlKey && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); this.select(); }
+  else if (e.key === 'Enter') { e.preventDefault(); say('shortcut-result', 'Saved: ' + this.value); }
+});
+
+$('far-button').addEventListener('click', function () { say('far-result', 'Far button clicked'); });
+</script>
+</body>
+</html>

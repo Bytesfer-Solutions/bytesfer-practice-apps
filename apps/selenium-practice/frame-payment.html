@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="banner" data-testid="practice-banner">Practice page for Selenium tests. No real data.</p>
+<main>
+<h2>Payment</h2>
+<label for="card-name">Name on card</label>
+<input type="text" id="card-name" name="card-name" data-testid="card-name" autocomplete="off">
+<iframe id="card-number" name="card-number" data-testid="card-frame" src="frame-card.html" title="Card number" height="150"></iframe>
+<p><button type="button" id="pay-now" data-testid="pay-now">Pay ₹1,598.00</button></p>
+<p id="frame-status" data-testid="frame-status" class="status" role="status"></p>
+</main>
+<script>
+document.getElementById('pay-now').addEventListener('click', function () {
+  var name = document.getElementById('card-name').value;
+  var cardDoc = document.getElementById('card-number').contentDocument;
+  var numberField = cardDoc && cardDoc.getElementById('number');
+  var number = numberField ? numberField.value : '';
+  var status = document.getElementById('frame-status');
+  if (/^[A-Za-z ]{2,50}$/.test(name) && /^[0-9]{16}$/.test(number)) {
+    var result = window.parent !== window && window.parent.document.getElementById('pay-result');
+    if (result) result.textContent = 'Payment received: ₹1,598.00';
+    status.textContent = 'Paid';
+  } else {
+    status.textContent = 'Check the name and card number';
+  }
+});
+</script>
+</body>
+</html>

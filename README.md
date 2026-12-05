@@ -10,6 +10,8 @@ Each app lives in its own folder under `apps/` and runs in the browser, with no 
 - `apps/practice-api/` (available): a small local API for the API Testing with Python course.
 - `apps/demo-shop/` (available): a tiny made-up shop (login and checkout) with a Playwright demo suite in `tests/`
   that runs in GitHub Actions on every pull request. See `tests/README.md`. It is separate from the Course Shop.
+- `apps/selenium-practice/` (available): five small pages for Selenium practice (frames, windows, alerts, forms and
+  dropdowns, dynamic elements with hover, drag and drop and keys). Used by the Bytesfer Selenium courses.
 
 ## Using an app
 
