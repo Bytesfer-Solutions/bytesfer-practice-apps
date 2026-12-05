@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows practice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="banner" data-testid="practice-banner">Practice page for Selenium tests. No real data.</p>
+<header><a href="index.html" data-testid="home-link">Bytesfer Solutions: Selenium practice</a></header>
+<main>
+<h1>My orders</h1>
+<section>
+  <p id="order-CS-1042" data-testid="order-CS-1042">CS-1042, Paid, ₹1,598.00</p>
+  <div class="row">
+    <a class="btn" href="invoice.html?order=CS-1042" target="_blank" id="invoice-link" data-testid="invoice-link">Download invoice</a>
+    <button type="button" class="secondary" id="help-popup" data-testid="help-popup">Open help</button>
+  </div>
+  <p>Windows opened from this page: <strong id="windows-opened" data-testid="windows-opened">0</strong></p>
+</section>
+</main>
+<script>
+var opened = 0;
+function countOne() { opened += 1; document.getElementById('windows-opened').textContent = String(opened); }
+document.getElementById('invoice-link').addEventListener('click', countOne);
+document.getElementById('help-popup').addEventListener('click', function () {
+  window.open('invoice.html?help=1', 'help', 'width=500,height=400');
+  countOne();
+});
+</script>
+</body>
+</html>

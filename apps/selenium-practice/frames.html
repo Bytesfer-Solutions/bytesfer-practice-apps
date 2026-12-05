@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frames practice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="banner" data-testid="practice-banner">Practice page for Selenium tests. No real data.</p>
+<header><a href="index.html" data-testid="home-link">Bytesfer Solutions: Selenium practice</a></header>
+<main>
+<h1>Checkout with an embedded payment form</h1>
+<section id="cart">
+  <p>Responsive Web Design, 2 seats</p>
+  <p>Order total: <strong id="order-total" data-testid="order-total">₹1,598.00</strong></p>
+  <iframe id="payment" name="payment" data-testid="payment-frame" src="frame-payment.html" title="Payment" height="420"></iframe>
+  <p id="pay-result" data-testid="pay-result" class="status" role="status"></p>
+  <p><a href="#cart" id="back-to-cart" data-testid="back-to-cart">Back to cart</a></p>
+</section>
+</main>
+<script>
+document.getElementById('back-to-cart').addEventListener('click', function () {
+  document.getElementById('pay-result').textContent = 'You are back in the cart';
+});
+</script>
+</body>
+</html>
