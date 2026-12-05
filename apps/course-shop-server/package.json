@@ -1,0 +1,11 @@
+{
+  "name": "course-shop-server",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0"
+  }
+}
