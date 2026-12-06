@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bytesfer Solutions: book a batch</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    li { margin: 0.4rem 0; }
+    #message { min-height: 1.5rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Book a batch</h1>
+  <p id="message" role="status"></p>
+
+  <form id="login">
+    <label>Email <input id="email" type="email" required></label>
+    <label>Password <input id="password" type="password" required></label>
+    <button id="signup-button" type="button">Sign up</button>
+    <button id="login-button" type="submit">Log in</button>
+  </form>
+
+  <section id="catalogue" hidden>
+    <label>Course
+      <select id="course"></select>
+    </label>
+    <ul id="batches"></ul>
+    <h2>My bookings</h2>
+    <ul id="mine"></ul>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
