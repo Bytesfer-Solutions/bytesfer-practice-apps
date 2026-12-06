@@ -15,6 +15,10 @@ Each app lives in its own folder under `apps/` and runs in the browser, with no 
   that runs in GitHub Actions on every pull request. See `tests/README.md`. It is separate from the Course Shop.
 - `apps/selenium-practice/` (available): five small pages for Selenium practice (frames, windows, alerts, forms and
   dropdowns, dynamic elements with hover, drag and drop and keys). Used by the Bytesfer Selenium courses.
+- `apps/booking-system/` (available): the practice booking system, release 1.6.0: a booking API (Node.js, Express, SQLite)
+  with a small booking page and 91 tests, a practice payment gateway and a notifications worker, all run on your own
+  computer (Node.js 23 or later). Used by the Bytesfer courses Engineer Journey: Senior SDET Projects and Lead SDET
+  Projects. Practice data and test keys only. See its README.
 
 ## Using an app
 
