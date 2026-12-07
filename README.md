@@ -20,6 +20,10 @@ Each app lives in its own folder under `apps/` and runs in the browser, with no 
   computer (Node.js 23 or later). Used by the Bytesfer courses Engineer Journey: Senior SDET Projects and Lead SDET
   Projects. Practice data and test keys only. See its README.
 
+- `apps/mid-developer-final/` (available): the booking app as it stands at the end of Engineer Journey: Mid Developer
+  Projects (booking API 1.4.2 with 87 tests, plus the practice payment gateway). The starting point for Engineer Journey:
+  Senior Developer Projects if your own Mid copy is missing or differs. Practice data and test keys only. See its README.
+
 ## Using an app
 
 Each app's README will say how to open it and how to start from a clean state ("Reset shop").
