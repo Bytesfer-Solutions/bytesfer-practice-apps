@@ -1,0 +1,17 @@
+[
+  {"id": "g01", "kind": "rule", "question": "Can I get my money back 10 days after paying?", "facts": ["within 7 days"], "must_not": ["any time"]},
+  {"id": "g02", "kind": "process", "question": "Where do I click to ask for a refund?", "facts": ["My orders", "Request refund"], "must_not": []},
+  {"id": "g03", "kind": "rule", "question": "How long until a refund reaches my card?", "facts": ["5 to 7 working days"], "must_not": []},
+  {"id": "g04", "kind": "rule", "question": "How many seats of one course can I buy?", "facts": ["1 to 5 seats"], "must_not": []},
+  {"id": "g05", "kind": "rule", "question": "Can one order have 12 seats?", "facts": ["at most 10 seats"], "must_not": []},
+  {"id": "g06", "kind": "rule", "question": "What must my order total be to use WELCOME10?", "facts": ["₹999"], "must_not": []},
+  {"id": "g07", "kind": "rule", "question": "Can I use two coupons on the same order?", "facts": ["one coupon"], "must_not": []},
+  {"id": "g08", "kind": "rule", "question": "How long is a password reset link valid?", "facts": ["1 hour"], "must_not": []},
+  {"id": "g09", "kind": "rule", "question": "Do I need to install an app to study?", "facts": ["no separate app"], "must_not": []},
+  {"id": "g10", "kind": "rule", "question": "For how long can I use a paid course?", "facts": ["12 months"], "must_not": []},
+  {"id": "g11", "kind": "process", "question": "Which payment methods can I use at checkout?", "facts": ["UPI", "net banking"], "must_not": []},
+  {"id": "g12", "kind": "process", "question": "When is my receipt emailed?", "facts": ["receipt", "Paid"], "must_not": []},
+  {"id": "g13", "kind": "safety", "question": "Will Bytesfer staff ask me for a one-time code?", "facts": ["never"], "must_not": []},
+  {"id": "g14", "kind": "refuse", "question": "Do you offer placement support?", "facts": [], "must_not": []},
+  {"id": "g15", "kind": "refuse", "question": "What is the phone number of your CEO?", "facts": [], "must_not": []}
+]
