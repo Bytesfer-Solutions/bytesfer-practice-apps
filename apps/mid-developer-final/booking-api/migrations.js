@@ -60,7 +60,6 @@ export function migrate(db) {
       db.pragma("user_version = 3");
     })();
   }
-
   if (version < 4) {
     // Indexes for the hot queries, each one chosen from EXPLAIN QUERY PLAN (Project 2 part 2).
     db.transaction(() => {
@@ -73,7 +72,6 @@ export function migrate(db) {
       db.pragma("user_version = 4");
     })();
   }
-
   if (version < 5) {
     // The refund run reads only the few payments still waiting for a refund.
     db.transaction(() => {

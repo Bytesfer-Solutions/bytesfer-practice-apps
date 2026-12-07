@@ -1,6 +1,6 @@
 {
   "name": "booking-api",
-  "version": "1.4.2",
+  "version": "1.4.1",
   "private": true,
   "type": "module",
   "scripts": {

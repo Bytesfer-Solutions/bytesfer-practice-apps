@@ -4,6 +4,8 @@ const [phase, api, gateway] = process.argv.slice(2);
 const LEARNERS = {
   morning: ["asha", "ravi", "meera", "kiran", "farah", "john", "priya", "arjun"],
   afternoon: ["divya", "rahul", "sneha", "imran", "lakshmi", "vikram", "neha", "joseph"],
+  rollback: ["anil", "bhavna", "chetan", "deepa", "esha", "faisal", "gita", "harish"],
+  evening: ["isha", "jatin", "kavya", "lokesh", "mohan", "nisha", "omkar", "pooja"],
 }[phase];
 const BATCHES = [2, 3, 4, 2, 3, 4, 2, 3]; // batch 4 is the free SQL course; 2 and 3 are paid
 

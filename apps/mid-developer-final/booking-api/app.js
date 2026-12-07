@@ -2,9 +2,9 @@
 import express from "express";
 import helmet from "helmet";
 import { z } from "zod";
-import { ttlCache } from "./cache.js";
-import { createLogger, createMetrics, metricsRoute, observe } from "./observe.js";
 import { authRoutes, requireAuth, requireRole } from "./auth.js";
+import { createLogger, createMetrics, metricsRoute, observe } from "./observe.js";
+import { ttlCache } from "./cache.js";
 import { refundPayment } from "./refunds.js";
 import { webhookRoute } from "./webhooks.js";
 
@@ -38,15 +38,16 @@ function wholeId(raw, what) {
   return id;
 }
 
-export function createApp(db, { jwtSecret, gateway, publicUrl, webhookSecret, now = () => new Date(), catalogueCacheSeconds = 5, log = createLogger(), monitor, metricsToken } = {}) {
+export function createApp(db, { jwtSecret, gateway, publicUrl, webhookSecret, now = () => new Date(), catalogueCacheSeconds = 5,
+  log = createLogger(), monitor, metricsToken } = {}) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error("createApp needs a jwtSecret of at least 32 characters");
   if (!gateway || !publicUrl) throw new Error("createApp needs a payment gateway client and the API's public URL");
   if (!webhookSecret) throw new Error("createApp needs the gateway's webhook secret");
   const app = express();
   const metrics = createMetrics();
   app.use(observe({ log, metrics, monitor })); // first, so every request is counted and logged, even refused ones
-  // Keep the exact bytes of each body: a webhook signature is checked against the raw text, not re-encoded JSON.
   app.use(helmet()); // security headers, and no "X-Powered-By: Express"
+  // Keep the exact bytes of each body: a webhook signature is checked against the raw text, not re-encoded JSON.
   app.use(express.json({ limit: "20kb", verify: (req, res, buf) => { req.rawBody = buf.toString("utf8"); } }));
   const loggedIn = requireAuth(jwtSecret, ApiError, db);
   const adminOnly = requireRole("admin", ApiError);
@@ -82,7 +83,10 @@ export function createApp(db, { jwtSecret, gateway, publicUrl, webhookSecret, no
 
   app.get("/batches/:id", (req, res) => {
     releaseExpiredHolds(db, now);
-    const id = wholeId(req.params.id, "batch");
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      throw new ApiError(400, "bad_id", "A batch id is a whole number like 3");
+    }
     const batch = db.prepare(`
       SELECT x.*, c.title AS course_title FROM (${BATCH_SQL} WHERE b.id = ?) x
       JOIN courses c ON c.id = x.course_id`).get(id);
@@ -151,6 +155,7 @@ export function createApp(db, { jwtSecret, gateway, publicUrl, webhookSecret, no
     if (!booking) throw new ApiError(404, "not_found", `No booking ${id}`);
     res.json(booking);
   });
+
   const rupees = (paise) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 
   app.get("/bookings/:id/receipt", loggedIn, (req, res) => {
