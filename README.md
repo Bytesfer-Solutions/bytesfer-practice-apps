@@ -24,6 +24,10 @@ Each app lives in its own folder under `apps/` and runs in the browser, with no 
   Projects (booking API 1.4.2 with 87 tests, plus the practice payment gateway). The starting point for Engineer Journey:
   Senior Developer Projects if your own Mid copy is missing or differs. Practice data and test keys only. See its README.
 
+- `apps/mid-ai-final/` (available): the help desk AI app as it stands at the end of Engineer Journey: Mid AI Projects
+  (release 1.1.1, 135 tests, practice models so no API key is needed). The starting point for Engineer Journey: Senior AI
+  Projects if your own Mid copy is missing or differs. See its README.
+
 ## Using an app
 
 Each app's README will say how to open it and how to start from a clean state ("Reset shop").

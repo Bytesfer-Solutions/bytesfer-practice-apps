@@ -1,0 +1,7 @@
+__pycache__/
+.env
+index.json
+helpdesk.db
+dashboard.html
+trace-report.xml
+bench-*.json
