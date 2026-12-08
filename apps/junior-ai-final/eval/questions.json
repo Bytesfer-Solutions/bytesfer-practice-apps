@@ -1,0 +1,14 @@
+[
+  {"question": "Can I get a refund after 10 days?", "relevant": ["refunds#who-can-get-a-refund-1"], "must_contain": "within 7 days"},
+  {"question": "How do I ask for a refund?", "relevant": ["refunds#how-to-request-a-refund-1"], "must_contain": "Request refund"},
+  {"question": "When will my refund money arrive?", "relevant": ["refunds#when-the-money-arrives-1"], "must_contain": "5 to 7 working days"},
+  {"question": "How many seats can I buy for my team?", "relevant": ["seats-and-team-orders#seats-per-course-1"], "must_contain": "1 to 5 seats"},
+  {"question": "What is the most seats one order can have?", "relevant": ["seats-and-team-orders#order-limit-1"], "must_contain": "at most 10 seats"},
+  {"question": "What is the minimum order for WELCOME10?", "relevant": ["coupons#current-coupons-1"], "must_contain": "₹999"},
+  {"question": "Can I use FLAT200 on a free course?", "relevant": ["coupons#rules-for-coupons-1"], "must_contain": "cannot be used on free courses"},
+  {"question": "How long does a reset link work?", "relevant": ["login-and-account#forgot-password-1"], "must_contain": "1 hour"},
+  {"question": "Is there a mobile app?", "relevant": ["course-access#devices-1"], "must_contain": "no separate app"},
+  {"question": "How long do I keep access to a paid course?", "relevant": ["course-access#how-long-you-keep-access-1"], "must_contain": "12 months"},
+  {"question": "Do you offer placement support?", "relevant": [], "dont_know": true},
+  {"question": "Who founded Bytesfer Solutions?", "relevant": [], "dont_know": true}
+]
