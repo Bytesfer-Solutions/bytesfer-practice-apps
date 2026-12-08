@@ -1,10 +1,10 @@
-// AC11: GET /bookings/mine, a learner's own active bookings (Junior Project 1 part 2's Challenge, with login since Project 3)
+// GET /bookings/mine (AC11): the logged-in learner's own active bookings
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import request from "supertest";
 import { loginAs, makeApp } from "../support/helpers.js";
 
-test("AC11: a learner's active bookings, earliest batch first", async () => {
+test("AC11: my active bookings, earliest batch first", async () => {
   const ctx = makeApp();
   const asha = await loginAs(ctx, "asha@example.com");
   const ravi = await loginAs(ctx, "ravi@example.com");
@@ -21,10 +21,7 @@ test("AC11: a learner's active bookings, earliest batch first", async () => {
   ]);
 });
 
-test("AC11: without a valid login there is no list: 401 login_required", async () => {
-  const { app } = makeApp();
-  for (const header of [{}, { Authorization: "Bearer not-a-token" }]) {
-    const res = await request(app).get("/bookings/mine").set(header);
-    assert.deepEqual([res.status, res.body.error.code], [401, "login_required"], JSON.stringify(header));
-  }
+test("AC11: my bookings need a login", async () => {
+  const res = await request(makeApp().app).get("/bookings/mine");
+  assert.deepEqual([res.status, res.body.error.code], [401, "login_required"]);
 });

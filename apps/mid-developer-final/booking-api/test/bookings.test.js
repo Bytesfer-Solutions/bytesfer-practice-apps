@@ -1,4 +1,4 @@
-// POST /bookings and DELETE /bookings/:id (AC4 to AC8), with login (Project 3)
+// POST /bookings and DELETE /bookings/:id (AC4 to AC8), as logged-in learners
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import request from "supertest";
@@ -18,15 +18,16 @@ test("AC5: a bad body is 400 invalid", async () => {
   const ctx = makeApp();
   const asha = await loginAs(ctx, "asha@example.com");
   const res = await request(ctx.app).post("/bookings").set(asha).send({ batch_id: "1" });
-  assert.deepEqual([res.status, res.body.error.code], [400, "invalid"]);
+  assert.equal(res.status, 400);
+  assert.deepEqual(res.body, { error: { code: "invalid", message: "batch_id: Invalid input: expected number, received string" } });
 });
 
 test("AC6: the last seat is sold once, then the batch is full", async () => {
   const ctx = makeApp();
-  const [a, r, m] = [await loginAs(ctx, "asha@example.com"), await loginAs(ctx, "ravi@example.com"), await loginAs(ctx, "meena@example.com")];
-  await request(ctx.app).post("/bookings").set(a).send({ batch_id: 1 });
-  const last = await request(ctx.app).post("/bookings").set(r).send({ batch_id: 1 });
-  const late = await request(ctx.app).post("/bookings").set(m).send({ batch_id: 1 });
+  const [asha, ravi, meena] = [await loginAs(ctx, "asha@example.com"), await loginAs(ctx, "ravi@example.com"), await loginAs(ctx, "meena@example.com")];
+  await request(ctx.app).post("/bookings").set(asha).send({ batch_id: 1 });
+  const last = await request(ctx.app).post("/bookings").set(ravi).send({ batch_id: 1 });
+  const late = await request(ctx.app).post("/bookings").set(meena).send({ batch_id: 1 });
   assert.deepEqual([last.status, late.status, late.body.error.code], [201, 409, "full"]);
 });
 

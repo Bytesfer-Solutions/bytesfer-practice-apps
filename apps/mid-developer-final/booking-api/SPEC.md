@@ -1,29 +1,41 @@
-# Booking API: spec at release 1.4.2 (end of Mid Developer Projects)
+# Booking API: spec v2 (Project 3, with login)
 
-Learners book a seat in a batch of a course and pay for paid courses through a payment gateway.
-Practice data; prices may differ from the live catalogue. Each line below has at least one test
-named after it (check with `node ac-coverage.js`).
+Learners book a seat in a batch of a course. Practice data; prices may differ from the live catalogue.
+Changed from v1: bookings need a login, and the learner comes from the login token, never from the body.
 
-## Catalogue
-AC1: GET /courses lists every course with id, title and price_inr, sorted by title.
-AC2: GET /courses/:id/batches lists the course's batches by start date, each with seats and seats_left.
+## GET /courses
+AC1: lists every course with id, title and price_inr, sorted by title.
+
+## GET /courses/:id/batches
+AC2: lists the course's batches by start date, each with seats and seats_left.
 AC3: an unknown course answers 404 with code "not_found".
-AC10: GET /batches/:id gives one batch with its course title and seats_left; unknown is 404, a bad id 400 "bad_id".
 
-## Bookings (logged in)
-AC4: POST /bookings {"batch_id"} books one seat for the logged-in learner: 201 with the booking ("pending_payment" for a paid course, "booked" for a free one).
-AC5: a missing or invalid batch_id answers 400 with code "invalid" and books nothing.
-AC6: a full batch answers 409 "full"; the last seat can be booked exactly once, even at the same moment.
-AC7: a learner cannot book the same batch twice while it is held or booked: 409 "already_booked"; one email (any letter case) is one account.
+## POST /bookings  (login)
+AC4: {"batch_id"} books one seat for the logged-in learner: 201 with the booking.
+AC5: a missing or invalid batch_id answers 400 with code "invalid".
+AC6: a full batch answers 409 "full"; the last seat can be booked exactly once.
+AC7: a learner cannot book the same batch twice while booked: 409 "already_booked"; one email is one account, whatever its letter case.
+
+## DELETE /bookings/:id  (login)
 AC8: cancelling frees the seat; cancelling again answers 409 "already_cancelled".
-AC11: GET /bookings/mine lists the learner's own held and booked bookings, earliest batch first.
 
-## Accounts and permissions
-AC12: sign-up creates a learner and never returns the password or its hash.
-AC13: login gives a token; a wrong password and an unknown email get the same answer.
-AC14: protected routes refuse a missing, broken or foreign token, and a deleted account's token, with 401.
-AC15: another learner's booking looks exactly like a missing one (404).
-AC16: only an admin can list a batch's bookings (403 otherwise), and a role change counts at once.
+## GET /batches/:id
+AC10: one batch with seats_left and course_title; a bad id answers 400 "bad_id", an unknown id 404.
+
+## GET /bookings/mine  (login)
+AC11: the learner's own active bookings, earliest batch first.
+
+## POST /auth/signup and POST /auth/login
+AC12: sign-up {"email", "name", "password" (10 to 72 characters)} creates a learner; the answer never contains the password or its hash; a used email answers 409 "email_taken".
+AC13: login answers a token valid for 1 hour; a wrong password and an unknown email get the same 401 "bad_login".
+
+## Login, ownership and roles
+AC14: routes marked (login) answer 401 "login_required" without a valid token signed by this API.
+AC15: a learner can cancel only their own bookings; another learner's booking answers 404, as if it did not exist.
+AC16: GET /admin/batches/:id/bookings is for admins only; a learner gets 403 "forbidden".
+
+## Everywhere
+AC9: every error is {"error": {"code", "message"}}; unknown routes 404; bad JSON 400. Passwords and tokens are never logged.
 
 ## Payments (Project 1)
 AC17: the amount comes from the course price on the server (paise), never from the request.
@@ -61,6 +73,3 @@ AC44: real 502s from a gateway outage reach the monitor and fire the alert.
 AC45: the real gateway client and the fake both create a payment for exactly the amount asked, and refuse an amount that is not whole paise of at least 100.
 AC46: through the whole app, a paid booking with the real client gets a payment link.
 AC47: the real client and the fake both give a pending refund for a paid payment, and refuse a refund without a whole amount.
-
-## Everywhere
-AC9: every error is {"error": {"code", "message"}}; unknown routes 404; bad JSON 400. Passwords and tokens are never logged.

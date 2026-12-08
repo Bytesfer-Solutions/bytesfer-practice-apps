@@ -4,7 +4,7 @@ This is the booking app as it stands at the end of Engineer Journey: Mid Develop
 
 It has two folders:
 
-- `booking-api` is the API at release 1.4.2: bookings with login, payments through a gateway, signed webhooks, refunds, receipts, the OWASP fixes, indexes and the catalogue cache, structured logs, metrics and alerts, the incident tools, and the hotfix with its contract tests.
+- `booking-api` is the API at release 1.4.1: bookings with login, payments through a gateway, signed webhooks, refunds, receipts, the OWASP fixes, indexes and the catalogue cache, structured logs, metrics and alerts, the incident tools, and the hotfix with its contract tests.
 - `practice-gateway` is the pretend payment gateway from the Mid course, with payments and refunds. It moves no real money.
 
 ## Node versions
@@ -76,8 +76,10 @@ The gateway sends a signed webhook to the API, and the booking is now `"status":
 - `db.js`, `schema.sql` and `migrations.js` (versions 1 to 5) build and upgrade the SQLite database.
 - `observe.js` and `alerts.js` give logs, metrics and alerts; `cache.js` the catalogue cache.
 - `SPEC.md` lists the rules (AC1 to AC47); `node ac-coverage.js` shows each one has a test.
-- Scripts from the courses: `make-admin.js`, `race.js`, `owasp-probe.js`, `seed-big.js`, `explain.js`, `traffic.js`, `logq.js`, `repro.js` and `incident-summary.js`.
+- Scripts from the courses: `make-admin.js`, `owasp-probe.js`, `seed-big.js`, `explain.js`, `traffic.js`, `logq.js`, `repro.js` and `incident-summary.js`.
 - `support/helpers.js` holds the test set-up, with a strict fake gateway; `test/` holds the 87 tests.
+
+The Junior course's race demo `race.js` is left out: it was written before login and no longer runs on this version.
 
 ## Practice only
 
