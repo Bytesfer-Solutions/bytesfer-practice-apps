@@ -13,7 +13,9 @@ signals: status codes, the X-Cache header, GET /usage, the request log and the t
 | Quality gate fails in CI | quality_gate.py output: which case is new | A change in retrieval, prompt, routing or documents | Do not merge. Compare the case before and after; fix or, with a reason, update golden_known_failures.json |
 | Learners get an old rule after a document change | X-Cache: hit on the old answer; docs_version in the code | A cache key without the documents' version | The key includes docs_version; if a shared cache is used, check every instance runs the new version |
 | Cost per answer jumped | Route report on the golden set; escalation count | More questions escalate to the strong model | Find which questions escalate; fix retrieval or wording before paying for the strong model |
+| A learner says an order was cancelled that they did not cancel | Request log and traces for cancel_order steps; the order's status history | A bug in cancel_order, or someone with the learner's login | Restore the status with finance; check tests in tests/test_review_findings.py still pass; never re-add an email argument |
+| A review on a course page is offensive, false or contains an instruction | GET /reviews/<course>; the file in reviews/ | Learner-written text; the screen only catches injection wording | Remove the file and redeploy; reviews are never used for answers, so help-desk replies are unaffected |
 
 ## Deploy and roll back
-- Deploy: build the image (Dockerfile), run the tests and both gates, push the image with a version tag, start it with HELPDESK_ENV=production and the key from the secret store.
+- Deploy: build the image (Dockerfile), run the tests and both gates, push the image with a version tag, start it with HELPDESK_ENV=production and the key from the secret store, and run `python smoke.py <service URL>` before sending traffic to it.
 - Roll back: start the previous version tag. The cache key includes the model and documents' version, so old and new answers never mix.

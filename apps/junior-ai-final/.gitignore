@@ -1,0 +1,4 @@
+index.json
+__pycache__/
+.env
+helpdesk.db

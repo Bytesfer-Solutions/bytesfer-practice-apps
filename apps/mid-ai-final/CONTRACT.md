@@ -5,7 +5,7 @@
 
 ## POST /ask
 Request: {"question": "<3 to 300 characters>"}
-- 200 {"answer": "...", "citations": ["<chunk id>", ...], "status": "answered" | "dont_know" | "no_sources" | "rejected"}
+- 200 {"answer": "...", "citations": ["<chunk id>", ...], "status": "answered" | "dont_know" | "no_sources" | "rejected" | "blocked"}
 - 422 the request does not follow this contract (FastAPI's validation error)
 - 429 {"error": "rate_limited", "message": "..."} with header Retry-After (seconds): more than 5 questions in a minute
 - 429 {"error": "daily_limit", "message": "..."}: the learner's tokens for today are used up
