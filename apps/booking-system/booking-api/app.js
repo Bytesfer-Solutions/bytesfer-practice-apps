@@ -20,6 +20,14 @@ export class ApiError extends Error {
 // The learner now comes from the login token, never from the body.
 const BookingBody = z.object({ batch_id: z.number().int().positive() });
 
+// Profile edits (1.7.0). Strict: email, role, id or any unknown field is refused. name is trimmed, then must be 2 to 50 characters.
+// city is trimmed, 1 to 60 characters, or null (no city). PUT replaces both; PATCH changes only what is sent.
+const Name = z.string().trim().min(2).max(50);
+const City = z.string().trim().min(1).max(60).nullable();
+const ProfilePut = z.strictObject({ name: Name, city: City.optional() });
+const ProfilePatch = z.strictObject({ name: Name.optional(), city: City.optional() })
+  .refine((v) => v.name !== undefined || v.city !== undefined, { message: "send name and/or city" });
+
 const BATCH_SQL = `
   SELECT b.id, b.course_id, b.starts_on, b.place, b.seats,
          b.seats - (SELECT COUNT(*) FROM bookings k WHERE k.batch_id = b.id AND k.status IN ('booked', 'pending_payment')) AS seats_left
@@ -137,6 +145,34 @@ export function createApp(db, { jwtSecret, gateway, publicUrl, webhookSecret, no
     res.status(201).json({ ...booking, payment: { id: payment.id, amount_paise: amountPaise, pay_url: payment.pay_url } });
   });
 
+  // The caller's own profile: the id always comes from the token, never from the URL or the body.
+  const profile = (id) => db.prepare("SELECT id, email, name, city, role FROM users WHERE id = ?").get(id);
+  const readProfile = (schema, body) => {
+    const input = schema.safeParse(body ?? {});
+    if (!input.success) {
+      const issue = input.error.issues[0];
+      throw new ApiError(400, "invalid", `${issue.path.join(".") || "body"}: ${issue.message}`);
+    }
+    return input.data;
+  };
+
+  app.get("/users/me", loggedIn, (req, res) => {
+    res.json(profile(req.user.id));
+  });
+
+  app.put("/users/me", loggedIn, (req, res) => {
+    const { name, city = null } = readProfile(ProfilePut, req.body);
+    db.prepare("UPDATE users SET name = ?, city = ? WHERE id = ?").run(name, city, req.user.id);
+    res.json(profile(req.user.id));
+  });
+
+  app.patch("/users/me", loggedIn, (req, res) => {
+    const input = readProfile(ProfilePatch, req.body);
+    if (input.name !== undefined) db.prepare("UPDATE users SET name = ? WHERE id = ?").run(input.name, req.user.id);
+    if (input.city !== undefined) db.prepare("UPDATE users SET city = ? WHERE id = ?").run(input.city, req.user.id);
+    res.json(profile(req.user.id));
+  });
+
   app.get("/bookings/mine", loggedIn, (req, res) => {
     res.json(db.prepare(`
       SELECT k.id, k.batch_id, c.title AS course_title, b.starts_on, b.place, k.status, k.created_at
@@ -208,6 +244,7 @@ export function createApp(db, { jwtSecret, gateway, publicUrl, webhookSecret, no
 
   app.get("/admin/batches/:id/bookings", loggedIn, adminOnly, (req, res) => {
     const id = wholeId(req.params.id, "batch");
+    if (!db.prepare("SELECT id FROM batches WHERE id = ?").get(id)) throw new ApiError(404, "not_found", `No batch ${id}`);
     res.json(db.prepare(
       "SELECT id, learner_email, status, created_at FROM bookings WHERE batch_id = ? ORDER BY id").all(id));
   });

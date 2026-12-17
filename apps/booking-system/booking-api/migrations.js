@@ -100,4 +100,13 @@ export function migrate(db) {
       db.pragma("user_version = 6");
     })();
   }
+
+  if (version < 7) {
+    // 1.7.0: an optional city on the profile. Safe to run again: the column is added only if it is missing.
+    db.transaction(() => {
+      const has = db.prepare("PRAGMA table_info(users)").all().some((c) => c.name === "city");
+      if (!has) db.exec("ALTER TABLE users ADD COLUMN city TEXT");
+      db.pragma("user_version = 7");
+    })();
+  }
 }
