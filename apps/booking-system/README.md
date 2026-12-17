@@ -1,4 +1,4 @@
-# Bytesfer practice booking system (release 1.6.0)
+# Bytesfer practice booking system (release 1.7.0)
 
 A practice app for the Engineer Journey courses: book course batches, pay at a practice payment gateway (no real money), and get booking emails from a notifications worker. Everything runs on your own computer. All data is made up.
 
